@@ -191,7 +191,7 @@ window.VIAJE = [
  i:"Un museo al aire libre lleno de estatuas.",
  f:["El David que está frente al Palazzo Vecchio es una copia: el original estuvo aquí hasta 1873.","La Loggia dei Lanzi tiene esculturas como el Perseo de Cellini con la cabeza de Medusa.","Una placa redonda marca dónde quemaron a Savonarola en 1498."],
  t:"Busca la 'cara' tallada en el muro del Palazzo Vecchio, atribuida a Miguel Ángel."},
-{id:"pontevecchio",c:"florencia",n:"Ponte Vecchio",ll:[43.7680,11.2531],d:"vie 15 ene, atardecer",
+{id:"pontevecchio",c:"florencia",n:"Ponte Vecchio",ll:[43.7677,11.2532],d:"vie 15 ene, atardecer",
  i:"El único puente de Florencia que sobrevivió a la Segunda Guerra Mundial.",
  f:["Antes había carniceros; en 1593 los echaron por el olor y llegaron los joyeros.","Encima corre el Corredor Vasariano, un pasaje secreto para que los Medici cruzaran sin mezclarse con el pueblo.","Se dice que en 1944 los alemanes no lo volaron por orden de Hitler."],
  t:"Al atardecer, la mejor vista es desde el Ponte Santa Trinita."},

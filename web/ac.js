@@ -32,6 +32,11 @@ window.AC = [
  g:"En 1503 Ezio intenta salvar a Pietro Rossi, un actor que hace de Jesús en una representación de la Pasión dentro del Coliseo, mientras Micheletto, el sicario de Cesare, intenta matarlo. En la planta baja está la guarida de Rómulo «Lobos entre los muertos». Detalle: el juego lo dibujó circular, cuando en realidad es elíptico.",
  m:"Ezio esconde la Manzana del Edén en una cripta Isu bajo Roma. En 2012 Desmond entra por el Coliseo, baja hasta el templo y la recupera, pero Juno toma el control de su cuerpo y lo obliga a apuñalar a Lucy. Así termina Brotherhood.",isu:true},
 // FLORENCIA
+{id:"pontevac",c:"florencia",n:"Ponte Vecchio",ll:[43.76770,11.25318],tags:["Inicio de AC II","La cicatriz de Ezio"],
+ v:"En el plan: vie 15 ene, al atardecer.",
+ l:"El puente actual es de 1345 y es el único de Florencia que sobrevivió a la Segunda Guerra Mundial. Sus tiendas eran de carniceros hasta que en 1593 los cambiaron por joyeros, y por encima corre el Corredor Vasariano, el pasaje elevado que usaban los Medici.",
+ g:"Aquí empieza la historia de Ezio. La noche del 26 de diciembre de 1476, con 17 años, se cita con sus amigos para una pelea contra la banda de Vieri de' Pazzi. Vieri le lanza una piedra que le deja la cicatriz del labio que lleva toda su vida, y su hermano Federico llega a tiempo para ayudarlo a ganar. Después, los dos hermanos corren por los tejados hasta lo alto de la iglesia de Santa Trinita.",
+ m:"Esa pelea de adolescentes era mucho más que una rivalidad de barrio: los Pazzi eran templarios en secreto, y Giovanni Auditore, el padre de Ezio, acababa de conseguir pruebas para arrestar a Francesco de' Pazzi, el padre de Vieri. Sin saberlo, Ezio peleaba la primera batalla de una guerra oculta.",isu:true,mt:"La guerra oculta"},
 {id:"novella",c:"florencia",n:"Santa Maria Novella",ll:[43.77463,11.24939],tags:["Tumba de asesino","Sello de Darío"],
  v:"Al lado de la estación de tren, en la zona recomendada para dormir.",
  l:"Basílica dominica cuya fachada de mármol blanco y verde terminó Leon Battista Alberti en 1470. Dentro está la Trinidad de Masaccio, una de las primeras pinturas con perspectiva matemática.",

@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ruta por Europa: viaje y Assassin's Creed</title>
+<meta name="claude:search" content="Guía de viaje para el móvil con mapas de Barcelona, París, Roma, Florencia y Venecia. Una sección Viaje con los lugares del itinerario, fotos y curiosidades cortas, y otra sección Assassin's Creed con los escenarios de los juegos, misterios de la Primera Civilización y música ambiental. Al tocar un punto del mapa se abre su ficha; estilo luminoso para el viaje y oscuro tipo Animus para el juego.">
+<link rel="stylesheet" href="lib/leaflet.css">
+<style>
+@font-face{font-family:Cinzel;font-weight:700;src:url(fonts/cinzel-latin-700-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Source Sans 3";font-weight:400;src:url(fonts/source-sans-3-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Source Sans 3";font-weight:600;src:url(fonts/source-sans-3-latin-600-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Source Sans 3";font-weight:700;src:url(fonts/source-sans-3-latin-700-normal.woff2) format("woff2");font-display:swap}
+/* Viaje: luminoso, azul Mediterráneo. AC: oscuro, rojo de la Hermandad. */
+:root{color-scheme:light;--bg:#ffffff;--panel:#f3f5f8;--line:#dfe3e9;--ink:#13202e;--mute:#5a6675;--acc:#0b57a4;--accInk:#fff;--head:"Source Sans 3",system-ui,sans-serif}
+body.ac{color-scheme:dark;--bg:#111317;--panel:#1a1d22;--line:#2b3038;--ink:#eceae6;--mute:#a3a7ad;--acc:#d7262e;--accInk:#fff;--head:Cinzel,Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow:hidden;transition:background .3s}
+h1,h2,h3{font-family:var(--head);line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#app{display:grid;grid-template-rows:auto 1fr auto;height:100%}
+header{padding:10px 14px 10px;background:var(--bg);border-bottom:1px solid var(--line);display:grid;gap:9px;z-index:2}
+.top{display:flex;align-items:center;gap:8px}
+.sect{flex:1;display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.sect button{border:0;background:none;border-radius:9px;min-height:42px;font-weight:700;color:var(--mute);white-space:nowrap;font-size:15px;padding:0 4px}
+.sect button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+body.ac .sect button[aria-pressed=true]{background:var(--acc);color:#fff}
+.ib{border:1px solid var(--line);background:var(--panel);border-radius:12px;min-width:46px;min-height:46px;padding:0 10px;font-weight:700;font-size:14px}
+.ib[hidden]{display:none}
+#soundBtn{font-size:20px}
+#soundBtn[aria-pressed=false]{opacity:.5}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;border:1px solid var(--line);background:var(--bg);border-radius:999px;min-height:40px;padding:0 14px;font-weight:600;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+</style>
+<div id="app">
+<header>
+  <div class="top">
+    <div class="sect" role="group" aria-label="Sección">
+      <button type="button" data-s="v" aria-pressed="true">Viaje</button>
+      <button type="button" data-s="ac" aria-pressed="false">Assassin's Creed</button>
+    </div>
+    <button class="ib" id="soundBtn" type="button" hidden aria-label="Música" aria-pressed="true">♪</button>
+    <button class="ib" id="codexBtn" type="button" hidden>Códice</button>
+  </div>
+  <div class="tabs" id="tabs" role="tablist"></div>
+</header>
+
+<style>
+#mapWrap{position:relative}
+#map{position:absolute;inset:0;background:var(--panel)}
+.leaflet-container{background:var(--panel);font:inherit}
+body.ac #map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7)}
+.pin{display:grid;place-items:center;width:40px;height:40px}
+.pin span{display:grid;place-items:center;width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--acc);color:#fff;font:700 14px "Source Sans 3",sans-serif;border:2px solid #fff;box-shadow:0 2px 8px #0006}
+.pin span i{transform:rotate(45deg);font-style:normal}
+body.ac .pin span{border-radius:0;transform:rotate(45deg)}
+body.ac .pin span i{transform:rotate(-45deg)}
+.pin.on span{width:38px;height:38px;background:#fff;color:var(--acc);border-color:var(--acc)}
+.me{width:20px;height:20px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px #1a73e855}
+#locBtn{position:absolute;right:10px;bottom:12px;z-index:500;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;min-height:46px;padding:0 16px;font-weight:700;box-shadow:0 2px 10px #0003}
+#locBtn[hidden]{display:none}
+#toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:600;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;font-size:14px;max-width:88%;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.on{opacity:1}
+.leaflet-control-zoom a{background:var(--bg)!important;color:var(--ink)!important;border-color:var(--line)!important}
+.leaflet-control-attribution{background:color-mix(in srgb,var(--bg) 85%,transparent)!important;color:var(--mute)!important}
+</style>
+<div id="mapWrap">
+  <div id="map" aria-label="Mapa interactivo"></div>
+  <button id="locBtn" type="button" hidden>◎ Dónde estoy</button>
+  <div id="toast" role="status"></div>
+</div>
+
+<style>
+.cards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 14px 14px;background:var(--bg);border-top:1px solid var(--line);scrollbar-width:none}
+.cards::-webkit-scrollbar{display:none}
+.card{flex:0 0 min(80vw,300px);scroll-snap-align:start;display:grid;grid-template-columns:64px 1fr;gap:2px 12px;align-items:center;text-align:start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px;min-height:80px}
+.card.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.thumb{grid-row:span 2;position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;background:var(--acc)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+body.ac .thumb img{filter:grayscale(.6) sepia(.25) contrast(1.1) brightness(.85)}
+.thumb b{position:absolute;left:4px;top:4px;min-width:22px;height:22px;border-radius:6px;background:var(--acc);color:#fff;font-size:13px;display:grid;place-items:center;padding:0 4px}
+.card strong{font-size:16px;line-height:1.2;align-self:end}
+.card small{color:var(--mute);font-size:13px;line-height:1.3;align-self:start}
+</style>
+<nav class="cards" id="cards" aria-label="Lugares"></nav>
+</div>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:1000;background:var(--bg);overflow-y:auto;transform:translateY(100%);transition:transform .28s ease;visibility:hidden}
+.sheet.open{transform:none;visibility:visible}
+.bar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar button{border:1px solid var(--line);background:var(--panel);border-radius:999px;min-height:44px;padding:0 16px;font-weight:600}
+.bar .sp{flex:1}
+.photo{position:relative;aspect-ratio:16/10;max-height:46vh;width:100%;overflow:hidden;background:var(--acc)}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+body.ac .photo img{filter:grayscale(.55) sepia(.3) contrast(1.15) brightness(.7)}
+.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,#000c)}
+body.ac .photo::after{background:linear-gradient(180deg,#d7262e22,transparent 35%,#000e)}
+.cap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:16px 18px;color:#fff}
+.cap .meta{font-weight:600;font-size:14px;opacity:.92}
+.cap h2{font-size:clamp(30px,8.5vw,46px);margin-top:4px;text-shadow:0 2px 12px #0008}
+.credit{font-size:12px;color:var(--mute);padding:6px 18px 0;text-align:end}
+.credit a{color:var(--mute)}
+.body{max-width:720px;margin:0 auto;padding:6px 18px 28px}
+.lead{font-size:20px;line-height:1.35;font-weight:600;margin:12px 0 4px}
+.when{display:inline-flex;gap:6px;align-items:center;margin-top:10px;padding:6px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:600;font-size:14px}
+.facts{display:grid;gap:10px;margin:18px 0;padding:0;list-style:none;counter-reset:f}
+.facts li{counter-increment:f;display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start;background:var(--panel);border-radius:14px;padding:14px;font-size:17px;line-height:1.4}
+.facts li::before{content:counter(f);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700}
+.fh{font-size:14px;font-family:"Source Sans 3",sans-serif;color:var(--mute);margin:18px 0 -8px}
+.tip{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:14px;border:2px dashed var(--acc);border-radius:14px;font-size:16px}
+.tip b{color:var(--acc)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tags span{border:1px solid #fff9;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
+.visit{margin:14px 0;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;background:var(--panel);font-size:15px}
+.sec{padding:18px 0;border-bottom:1px solid var(--line)}
+.sec h3{font-size:19px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.sec h3::before{content:"";width:12px;height:12px;background:var(--acc);transform:rotate(45deg);flex:none}
+.sec.isu{background:linear-gradient(90deg,#d7262e1f,transparent);margin:0 -18px;padding:18px;border-left:3px solid var(--acc)}
+.sec.isu h3{color:#ff6b6b}
+.sec p{margin:0;font-size:17px}
+.go{display:flex;align-items:center;justify-content:center;min-height:50px;margin-top:20px;border-radius:12px;background:var(--acc);color:#fff;text-decoration:none;font-weight:700}
+.navrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.navrow button{min-height:48px;border:1px solid var(--line);background:var(--panel);border-radius:12px;font-weight:600;padding:4px 8px}
+.codex .entry{padding:16px 0;border-bottom:1px solid var(--line)}
+.codex .entry h3{font-size:19px;margin-bottom:6px;color:#ff6b6b}
+.codex .entry p{margin:0}
+.codex .intro{padding:18px 0 4px;color:var(--mute)}
+.chero{background:var(--acc);color:#fff;padding:22px 18px}
+.chero h2{font-size:40px}
+.credits{font-size:13px;color:var(--mute)}
+.credits li{margin:4px 0}
+</style>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Ficha del lugar">
+  <div class="bar"><button type="button" id="back">← Mapa</button><span class="sp"></span><button type="button" id="share" hidden>Copiar enlace</button></div>
+  <div id="detail"></div>
+</section>
+<section class="sheet codex" id="codex" role="dialog" aria-modal="true" aria-label="Códice">
+  <div class="bar"><button type="button" id="back2">← Mapa</button></div>
+  <div class="chero"><div>Glosario del Animus</div><h2>Códice</h2></div>
+  <div class="body" id="codexBody"></div>
+</section>
+
+<script src="lib/leaflet.js"></script>
+<script src="viaje.js"></script>
+<script src="ac.js"></script>
+<script src="music.js"></script>
+<script src="photos.js" onerror="window.PHOTOS={}"></script>
+<script>
+{
+const CITY = {barcelona:"Barcelona",paris:"París",roma:"Roma",florencia:"Florencia",venecia:"Venecia"};
+const GAME = {roma:"Assassin's Creed II y Brotherhood",florencia:"Assassin's Creed II",venecia:"Assassin's Creed II"};
+const SECT = {
+  v:{cities:["barcelona","paris","roma","florencia","venecia"],list:window.VIAJE},
+  ac:{cities:["roma","florencia","venecia"],list:window.AC}
+};
+// zonas con calles descargadas (s,w,n,e) y zoom mínimo
+const BOX = {
+  barcelona:[41.355,2.140,41.420,2.205,12], paris:[48.79,2.09,48.90,2.80,11],
+  roma:[41.868,12.445,41.918,12.505,12], florencia:[43.760,11.238,43.781,11.272,12],
+  venecia:[45.420,12.305,45.492,12.425,11], acvenecia:[45.425,12.312,45.447,12.360,12]
+};
+const SAME = {panteonv:"panteon",coliseov:"coliseo",tiberinav:"tiberina",forov:"foro",duomov:"duomo",rialtov:"rialto",basilicav:"sanmarco",ducalv:"ducal"};
+const PH = window.PHOTOS || {};
+const photo = p => PH[SAME[p.id]||p.id];
+const isNative = !!window.NativeGPS;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let sect = "v", city = "barcelona", current = null, layer = null, markers = {}, me = null, meCircle = null, lastFix = null, soundOn = true;
+try { soundOn = localStorage.getItem("ruta-sound") !== "0"; } catch {}
+
+SECT.v.list.forEach(p=>p.s="v"); SECT.ac.list.forEach(p=>p.s="ac");
+for (const s in SECT) for (const c of SECT[s].cities) SECT[s].list.filter(p=>p.c===c).forEach((p,i)=>p.num=i+1);
+const ALL = [...SECT.v.list,...SECT.ac.list];
+
+// mapa
+const map = L.map("map",{zoomControl:true,minZoom:11,maxZoom:18,zoomSnap:.5});
+map.attributionControl.setPrefix(false);
+const sheets = {};
+const getSheet = k => sheets[k] || (sheets[k] = new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src="t/"+k+".png";}));
+const Tiles = L.GridLayer.extend({createTile(c,done){
+  const cv=document.createElement("canvas"); cv.width=cv.height=256;
+  getSheet(`${c.z}_${c.x>>3}_${c.y>>3}`).then(im=>{ if(im) cv.getContext("2d").drawImage(im,(c.x&7)*256,(c.y&7)*256,256,256,0,0,256,256); done(null,cv); });
+  return cv;
+}});
+new Tiles({minNativeZoom:11,maxNativeZoom:17,maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores de OpenStreetMap</a>'}).addTo(map);
+
+function pin(n,on){return L.divIcon({className:"",html:`<div class="pin${on?" on":""}"><span><i>${n}</i></span></div>`,iconSize:[40,40],iconAnchor:[20,20]})}
+const places = () => SECT[sect].list.filter(p=>p.c===city);
+
+function draw(fly){
+  document.body.classList.toggle("ac",sect==="ac");
+  document.querySelectorAll(".sect button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===sect));
+  $("#soundBtn").hidden = $("#codexBtn").hidden = sect!=="ac";
+  $("#soundBtn").textContent = soundOn ? "♪" : "♪̸"; $("#soundBtn").setAttribute("aria-pressed",soundOn);
+  $("#tabs").innerHTML = SECT[sect].cities.map(c=>`<button role="tab" data-c="${c}" aria-selected="${c===city}">${CITY[c]}</button>`).join("");
+  if (layer) map.removeLayer(layer);
+  layer = L.layerGroup().addTo(map); markers = {};
+  const pts = places();
+  pts.forEach(p=>{
+    const m = L.marker(p.ll,{title:p.n,icon:pin(p.num,false)}).addTo(layer);
+    m.on("click",()=>{location.hash=p.id}); markers[p.id]=m;
+  });
+  const bx = BOX[(sect==="ac"&&city==="venecia")?"acvenecia":city];
+  map.setMinZoom(bx[4]);
+  map.setMaxBounds(L.latLngBounds([bx[0],bx[1]],[bx[2],bx[3]]).pad(.05));
+  // encuadre en el grupo principal (sin las excursiones lejanas)
+  const lat = pts.map(p=>p.ll[0]).sort((a,b)=>a-b)[pts.length>>1], lng = pts.map(p=>p.ll[1]).sort((a,b)=>a-b)[pts.length>>1];
+  const core = pts.filter(p=>map.distance(p.ll,[lat,lng])<5000);
+  const b = L.latLngBounds(core.map(p=>p.ll)).pad(.15);
+  map.fitBounds(b,{animate:false});
+  $("#cards").innerHTML = pts.map(p=>{const ph=photo(p);return `<button class="card" data-id="${p.id}" type="button"><span class="thumb">${ph?`<img src="${ph.f}" alt="" loading="lazy">`:""}<b>${p.num}</b></span><strong>${esc(p.n)}</strong><small>${esc(p.s==="v"?p.d:p.tags.join(" · "))}</small></button>`}).join("");
+  $("#cards").scrollLeft = 0;
+  highlight(null);
+  music();
+}
+function highlight(id){
+  for (const k in markers){ const p=ALL.find(x=>x.id===k); markers[k].setIcon(pin(p.num,k===id)); markers[k].setZIndexOffset(k===id?1000:0); }
+  document.querySelectorAll(".card").forEach(c=>c.classList.toggle("on",c.dataset.id===id));
+}
+function music(){
+  if (sect==="ac" && soundOn && window.Music && interacted) Music.play(city); else if (window.Music) Music.stop();
+}
+let interacted = false;
+addEventListener("pointerdown",()=>{ if(!interacted){ interacted=true; music(); } },{capture:true});
+
+function credit(ph){ return ph ? `<div class="credit">Foto: ${esc(ph.a||"Wikimedia Commons")} · <a href="${esc(ph.u)}" target="_blank" rel="noopener">${esc(ph.l)}</a></div>` : ""; }
+function hero(p,meta,extra){
+  const ph = photo(p);
+  return `<div class="photo">${ph?`<img src="${ph.f}" alt="${esc(p.n)}">`:""}<div class="cap"><div class="meta">${meta}</div><h2>${esc(p.n)}</h2>${extra||""}</div></div>${credit(ph)}`;
+}
+function navrow(p){
+  const list = SECT[p.s].list.filter(x=>x.c===p.c), k=list.indexOf(p);
+  const prev=list[(k-1+list.length)%list.length], next=list[(k+1)%list.length];
+  return `<a class="go" href="https://www.google.com/maps/search/?api=1&query=${p.ll[0]},${p.ll[1]}" target="_blank" rel="noopener">Cómo llegar en Google Maps</a>
+  <div class="navrow"><button type="button" data-go="${prev.id}">← ${esc(prev.n)}</button><button type="button" data-go="${next.id}">${esc(next.n)} →</button></div>`;
+}
+function sec(t,txt,isu){return `<div class="sec${isu?" isu":""}"><h3>${esc(t)}</h3><p>${esc(txt)}</p></div>`}
+
+function openPlace(p){
+  current = p;
+  if (sect!==p.s || city!==p.c){ sect=p.s; city=p.c; draw(false); }
+  highlight(p.id); map.setView(p.ll,16,{animate:false});
+  if (p.s==="v"){
+    $("#detail").innerHTML = hero(p,`${p.num} · ${esc(CITY[p.c])}`) + `<div class="body">
+      <span class="when">Cuándo: ${esc(p.d)}</span>
+      <p class="lead">${esc(p.i)}</p>
+      <h3 class="fh">¿Sabías que…?</h3><ul class="facts">${p.f.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+      <div class="tip"><b>Tip</b><span>${esc(p.t)}</span></div>
+      ${navrow(p)}</div>`;
+  } else {
+    $("#detail").innerHTML = hero(p,`${p.num} · ${esc(CITY[p.c])} · ${esc(GAME[p.c])}`,`<div class="tags">${p.tags.map(t=>`<span>${esc(t)}</span>`).join("")}</div>`) + `<div class="body">
+      <div class="visit">${esc(p.v)}</div>
+      ${sec("El lugar",p.l)}${sec("En el juego",p.g)}${sec(p.mt||"Misterios de la Primera Civilización",p.m,p.isu)}
+      ${navrow(p)}</div>`;
+  }
+  $("#codex").classList.remove("open");
+  const s=$("#sheet"); s.classList.add("open"); s.scrollTop=0;
+  $("#share").hidden = isNative;
+  $("#back").focus({preventScroll:true});
+  music();
+}
+function closeSheets(){ $("#sheet").classList.remove("open"); $("#codex").classList.remove("open"); }
+
+const credList = Object.entries(PH).map(([k,ph])=>{const p=ALL.find(x=>x.id===k)||ALL.find(x=>SAME[x.id]===k);return `<li>${esc(p?p.n:k)}: ${esc(ph.a||"Wikimedia Commons")}, <a href="${esc(ph.u)}" target="_blank" rel="noopener">${esc(ph.l)}</a></li>`}).join("");
+$("#codexBody").innerHTML = `<p class="intro">Lo básico para entender los misterios de cada ficha.</p>` +
+  window.CODEX.map(([t,d])=>`<div class="entry"><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join("") +
+  `<div class="entry"><h3>Sobre esta guía</h3><p class="credits">La música es original y se genera en el momento; no es la banda sonora del juego. Mapas © colaboradores de OpenStreetMap. Fotos de Wikimedia Commons:</p><ul class="credits">${credList||"<li>(pendientes)</li>"}</ul></div>`;
+
+// rutas: #v-roma, #ac-venecia, #codice o el id de un lugar
+function route(){
+  const h = location.hash.slice(1), p = ALL.find(x=>x.id===h);
+  if (p) return openPlace(p);
+  if (h==="codice"){ closeSheets(); $("#codex").classList.add("open"); $("#codex").scrollTop=0; return; }
+  closeSheets();
+  const m = h.match(/^(v|ac)-(\w+)$/);
+  if (m && SECT[m[1]].cities.includes(m[2])){ const ch = m[1]!==sect||m[2]!==city||current; sect=m[1]; city=m[2]; if(ch) draw(true); }
+  current = null;
+}
+$(".sect").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const s=b.dataset.s;const c=SECT[s].cities.includes(city)?city:SECT[s].cities[0];location.hash=s+"-"+c});
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)location.hash=sect+"-"+b.dataset.c});
+$("#cards").addEventListener("click",e=>{const b=e.target.closest(".card");if(b)location.hash=b.dataset.id});
+$("#detail").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)location.hash=b.dataset.go});
+$("#back").addEventListener("click",()=>{location.hash=sect+"-"+city});
+$("#back2").addEventListener("click",()=>{location.hash=sect+"-"+city});
+$("#codexBtn").addEventListener("click",()=>{location.hash="codice"});
+$("#soundBtn").addEventListener("click",()=>{soundOn=!soundOn;try{localStorage.setItem("ruta-sound",soundOn?"1":"0")}catch{}; $("#soundBtn").textContent=soundOn?"♪":"♪̸"; $("#soundBtn").setAttribute("aria-pressed",soundOn); interacted=true; music();});
+$("#share").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(location.href);$("#share").textContent="¡Copiado!"}catch{$("#share").textContent="No se pudo copiar"}setTimeout(()=>$("#share").textContent="Copiar enlace",1800)});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&document.querySelector(".sheet.open"))location.hash=sect+"-"+city});
+addEventListener("hashchange",route);
+
+// ubicación (solo en la app Android, que la envía desde el GPS del teléfono)
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),3200)}
+window.onNativeLocation = (lat,lng,acc)=>{
+  lastFix=[lat,lng];
+  if(!me){ me=L.marker(lastFix,{icon:L.divIcon({className:"",html:'<div class="me"></div>',iconSize:[20,20],iconAnchor:[10,10]}),interactive:false,zIndexOffset:2000}).addTo(map); meCircle=L.circle(lastFix,{radius:acc||30,color:"#1a73e8",weight:1,fillOpacity:.12,interactive:false}).addTo(map);}
+  else { me.setLatLng(lastFix); meCircle.setLatLng(lastFix).setRadius(acc||30); }
+  if (centerNext){ centerNext=false; centerMe(); }
+};
+window.onNativeLocationError = msg => toast(msg);
+let centerNext=false;
+function centerMe(){
+  if(!lastFix){ centerNext=true; toast("Buscando señal GPS…"); try{window.NativeGPS.start()}catch{} return; }
+  for (const c of SECT[sect].cities){ const bx=BOX[c]; if(lastFix[0]>bx[0]&&lastFix[0]<bx[2]&&lastFix[1]>bx[1]&&lastFix[1]<bx[3]){ if(c!==city){ location.hash=sect+"-"+c; setTimeout(()=>map.setView(lastFix,16),700); return;} map.setView(lastFix,Math.max(map.getZoom(),16)); return; } }
+  toast("Estás fuera de las zonas del mapa. Tu punto azul aparecerá al llegar a una de las ciudades.");
+}
+if (isNative){ $("#locBtn").hidden=false; $("#locBtn").addEventListener("click",()=>{centerNext=!lastFix; centerMe();}); try{window.NativeGPS.start()}catch{} }
+
+const h0 = location.hash.slice(1), p0 = ALL.find(x=>x.id===h0), m0 = h0.match(/^(v|ac)-(\w+)$/);
+if (p0){ sect=p0.s; city=p0.c; } else if (m0 && SECT[m0[1]]?.cities.includes(m0[2])){ sect=m0[1]; city=m0[2]; }
+draw(false); route();
+new ResizeObserver(()=>map.invalidateSize()).observe($("#map"));
+}
+</script>
+</body>
+</html>

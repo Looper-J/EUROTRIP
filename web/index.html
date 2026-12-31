@@ -70,7 +70,10 @@ body.ac .pin span i{transform:rotate(-45deg)}
 .me{width:20px;height:20px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px #1a73e855}
 #locBtn{position:absolute;right:10px;bottom:12px;z-index:500;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;min-height:46px;padding:0 16px;font-weight:700;box-shadow:0 2px 10px #0003}
 #locBtn[hidden]{display:none}
-#toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:600;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;font-size:14px;max-width:88%;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}
+#progBtn{position:absolute;right:10px;top:10px;z-index:500;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;min-height:40px;padding:0 14px;font-weight:700;font-size:14px;box-shadow:0 2px 10px #0003;display:flex;align-items:center;gap:8px}
+#progBtn i{display:block;width:44px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+#progBtn i b{display:block;height:100%;background:var(--acc)}
+#toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:2000;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;font-size:14px;max-width:88%;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}
 #toast.on{opacity:1}
 .leaflet-control-zoom a{background:var(--bg)!important;color:var(--ink)!important;border-color:var(--line)!important}
 .leaflet-control-attribution{background:color-mix(in srgb,var(--bg) 85%,transparent)!important;color:var(--mute)!important}
@@ -78,6 +81,7 @@ body.ac .pin span i{transform:rotate(-45deg)}
 <div id="mapWrap">
   <div id="map" aria-label="Mapa interactivo"></div>
   <button id="locBtn" type="button" hidden>◎ Dónde estoy</button>
+  <button id="progBtn" type="button"></button>
   <div id="toast" role="status"></div>
 </div>
 
@@ -146,6 +150,26 @@ body.ac .photo::after{background:linear-gradient(180deg,#d7262e22,transparent 35
 .moretext.secret.reveal{animation:animus .9s steps(1,end) 1,fadein .9s ease}
 @keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes animus{0%{filter:blur(3px) hue-rotate(40deg);clip-path:inset(0 0 70% 0)}20%{clip-path:inset(30% 0 30% 0)}40%{filter:blur(1px);clip-path:inset(0 0 40% 0)}60%{clip-path:inset(10% 0 0 0)}80%{filter:none;clip-path:inset(0)}100%{clip-path:none}}
+.tasks{margin:20px 0 4px;padding:16px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.tasks h3{font-size:19px;margin-bottom:4px}
+.tasks .sub{font-size:14px;color:var(--mute);margin:0 0 10px}
+.task{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start;padding:10px 0;border-top:1px solid var(--line);font-size:16px;line-height:1.4;cursor:pointer;min-height:44px}
+.task input{appearance:none;width:26px;height:26px;margin:0;border:2px solid var(--acc);border-radius:8px;display:grid;place-items:center;cursor:pointer}
+body.ac .task input{border-radius:0;transform:rotate(45deg) scale(.85)}
+.task input:checked{background:var(--acc)}
+.task input:checked::after{content:"✓";color:#fff;font-weight:700;font-size:16px}
+body.ac .task input:checked::after{transform:rotate(-45deg)}
+.task input:checked+span{color:var(--mute);text-decoration:line-through}
+.tprog{display:flex;align-items:center;gap:10px;margin-top:8px;font-weight:700;font-size:14px}
+.bar2{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar2 b{display:block;height:100%;background:var(--acc);transition:width .3s}
+.rank{padding:18px 0;text-align:center}
+.rank .big{font-size:56px;font-weight:700;line-height:1;color:var(--acc)}
+.rank .title{font-family:var(--head);font-size:26px;margin-top:6px}
+.prow{display:grid;grid-template-columns:96px 1fr 48px;gap:10px;align-items:center;padding:8px 0;font-weight:600}
+.prow span:last-child{text-align:end;color:var(--mute);font-size:14px}
+.pgroup h3{font-size:18px;margin:18px 0 4px}
+.reset{margin-top:24px;width:100%;min-height:46px;border:1px solid var(--line);background:none;border-radius:12px;color:var(--mute);font-weight:600}
 .codex .entry{padding:16px 0;border-bottom:1px solid var(--line)}
 .codex .entry h3{font-size:19px;margin-bottom:6px;color:#ff6b6b}
 .codex .entry p{margin:0}
@@ -159,6 +183,10 @@ body.ac .photo::after{background:linear-gradient(180deg,#d7262e22,transparent 35
   <div class="bar"><button type="button" id="back">← Mapa</button><span class="sp"></span><button type="button" id="share" hidden>Copiar enlace</button></div>
   <div id="detail"></div>
 </section>
+<section class="sheet" id="prog" role="dialog" aria-modal="true" aria-label="Progreso">
+  <div class="bar"><button type="button" id="back3">← Mapa</button></div>
+  <div class="body" id="progBody"></div>
+</section>
 <section class="sheet codex" id="codex" role="dialog" aria-modal="true" aria-label="Códice">
   <div class="bar"><button type="button" id="back2">← Mapa</button></div>
   <div class="chero"><div>Glosario del Animus</div><h2>Códice</h2></div>
@@ -170,6 +198,7 @@ body.ac .photo::after{background:linear-gradient(180deg,#d7262e22,transparent 35
 <script src="ac.js"></script>
 <script src="viaje_mas.js"></script>
 <script src="ac_mas.js"></script>
+<script src="retos.js"></script>
 <script src="music.js"></script>
 <script src="photos.js" onerror="window.PHOTOS={}"></script>
 <script>
@@ -199,6 +228,21 @@ try { soundOn = localStorage.getItem("ruta-sound") !== "0"; } catch {}
 SECT.v.list.forEach(p=>p.s="v"); SECT.ac.list.forEach(p=>p.s="ac");
 for (const s in SECT) for (const c of SECT[s].cities) SECT[s].list.filter(p=>p.c===c).forEach((p,i)=>p.num=i+1);
 const ALL = [...SECT.v.list,...SECT.ac.list];
+// misiones: estado guardado en este teléfono
+let done = {};
+try { done = JSON.parse(localStorage.getItem("ruta-retos-v1")||"{}") || {}; } catch {}
+const saveDone = () => { try { localStorage.setItem("ruta-retos-v1", JSON.stringify(done)); } catch {} };
+const tasks = p => ((p.s==="v" ? window.MISIONES : window.CONTRATOS) || {})[p.id] || [];
+const count = p => { const t=tasks(p); return [t.filter((_,i)=>done[p.id+":"+i]).length, t.length]; };
+function pct(list){ let a=0,b=0; list.forEach(p=>{const [x,y]=count(p);a+=x;b+=y;}); return b?Math.round(a*100/b):0; }
+const RANKS = { v:[[0,"Turista"],[15,"Viajero"],[40,"Explorador"],[70,"Trotamundos"],[100,"Leyenda del Eurotrip"]],
+                ac:[[0,"Novicio"],[15,"Asesino"],[40,"Maestro asesino"],[70,"Mentor"],[100,"Leyenda de la Hermandad"]] };
+const rank = (s,v) => RANKS[s].filter(r=>v>=r[0]).pop()[1];
+function progChip(){
+  const v = pct(places());
+  $("#progBtn").innerHTML = `${sect==="ac"?"Sincronización":"Aventura"} ${v}% <i><b style="width:${v}%"></b></i>`;
+}
+function cardSub(p){ const [x,y]=count(p); const base = p.s==="v"?p.d:p.tags.join(" · "); return y ? (x===y ? "✓ Completo · "+base : `${x}/${y} · ${base}`) : base; }
 
 // mapa
 const map = L.map("map",{zoomControl:true,minZoom:11,maxZoom:18,zoomSnap:.5});
@@ -237,9 +281,10 @@ function draw(fly){
   const core = pts.filter(p=>map.distance(p.ll,[lat,lng])<5000);
   const b = L.latLngBounds(core.map(p=>p.ll)).pad(.15);
   map.fitBounds(b,{animate:false});
-  $("#cards").innerHTML = pts.map(p=>{const ph=photo(p);return `<button class="card" data-id="${p.id}" type="button"><span class="thumb">${ph?`<img src="${ph.f}" alt="" loading="lazy">`:""}<b>${p.num}</b></span><strong>${esc(p.n)}</strong><small>${esc(p.s==="v"?p.d:p.tags.join(" · "))}</small></button>`}).join("");
+  $("#cards").innerHTML = pts.map(p=>{const ph=photo(p);return `<button class="card" data-id="${p.id}" type="button"><span class="thumb">${ph?`<img src="${ph.f}" alt="" loading="lazy">`:""}<b>${p.num}</b></span><strong>${esc(p.n)}</strong><small>${esc(cardSub(p))}</small></button>`}).join("");
   $("#cards").scrollLeft = 0;
   highlight(null);
+  progChip();
   music();
 }
 function highlight(id){
@@ -269,6 +314,14 @@ function navrow(p){
 }
 function sec(t,txt,isu){return `<div class="sec${isu?" isu":""}"><h3>${esc(t)}</h3><p>${esc(txt)}</p></div>`}
 
+function taskBlock(p){
+  const t = tasks(p); if(!t.length) return "";
+  const [x,y] = count(p);
+  return `<div class="tasks"><h3>${p.s==="v"?"Misiones aquí":"Contratos de la Hermandad"}</h3>
+  <p class="sub">${p.s==="v"?"Pequeños retos para cuando estés en el lugar. Márcalos al cumplirlos.":"Cumple los contratos para sincronizar este recuerdo."}</p>
+  ${t.map((m,i)=>`<label class="task"><input type="checkbox" data-task="${p.id}:${i}" ${done[p.id+":"+i]?"checked":""}><span>${esc(m)}</span></label>`).join("")}
+  <div class="tprog"><span class="tc">${x}/${y}</span><span class="bar2"><b style="width:${y?x*100/y:0}%"></b></span></div></div>`;
+}
 function openPlace(p){
   current = p;
   if (sect!==p.s || city!==p.c){ sect=p.s; city=p.c; draw(false); }
@@ -279,6 +332,7 @@ function openPlace(p){
       <p class="lead">${esc(p.i)}</p>
       <h3 class="fh">¿Sabías que…?</h3><ul class="facts">${p.f.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
       <div class="tip"><b>Tip</b><span>${esc(p.t)}</span></div>
+      ${taskBlock(p)}
       ${(window.MAS||{})[p.id] ? `<button type="button" class="more" data-more aria-expanded="false">Leer más: historia y detalles</button>
       <div class="moretext" hidden><h3>Historia y detalles</h3>${window.MAS[p.id].map(x=>`<p>${esc(x)}</p>`).join("")}</div>` : ""}
       ${navrow(p)}</div>`;
@@ -286,18 +340,19 @@ function openPlace(p){
     $("#detail").innerHTML = hero(p,`${p.num} · ${esc(CITY[p.c])} · ${esc(GAME[p.c])}`,`<div class="tags">${p.tags.map(t=>`<span>${esc(t)}</span>`).join("")}</div>`) + `<div class="body">
       <div class="visit">${esc(p.v)}</div>
       ${sec("El lugar",p.l)}${sec("En el juego",p.g)}${sec(p.mt||"Misterios de la Primera Civilización",p.m,p.isu)}
+      ${taskBlock(p)}
       ${(window.SECRETO||{})[p.id] ? `<button type="button" class="more secret" data-more aria-expanded="false">Revelar la historia secreta</button>
       <div class="moretext secret" hidden><div class="official"><b>Lo que cuentan los libros</b><p>${esc(window.SECRETO[p.id].o)}</p></div>
       <h3>Lo que vio el Animus</h3>${window.SECRETO[p.id].s.map(x=>`<p>${esc(x)}</p>`).join("")}</div>` : ""}
       ${navrow(p)}</div>`;
   }
-  $("#codex").classList.remove("open");
+  closeSheets();
   const s=$("#sheet"); s.classList.add("open"); s.scrollTop=0;
   $("#share").hidden = isNative;
   $("#back").focus({preventScroll:true});
   music();
 }
-function closeSheets(){ $("#sheet").classList.remove("open"); $("#codex").classList.remove("open"); }
+function closeSheets(){ document.querySelectorAll(".sheet.open").forEach(x=>x.classList.remove("open")); }
 
 const credList = Object.entries(PH).map(([k,ph])=>{const p=ALL.find(x=>x.id===k)||ALL.find(x=>SAME[x.id]===k);return `<li>${esc(p?p.n:k)}: ${esc(ph.a||"Wikimedia Commons")}, <a href="${esc(ph.u)}" target="_blank" rel="noopener">${esc(ph.l)}</a></li>`}).join("");
 $("#codexBody").innerHTML = `<p class="intro">Lo básico para entender los misterios de cada ficha.</p>` +
@@ -309,6 +364,7 @@ function route(){
   const h = location.hash.slice(1), p = ALL.find(x=>x.id===h);
   if (p) return openPlace(p);
   if (h==="codice"){ closeSheets(); $("#codex").classList.add("open"); $("#codex").scrollTop=0; return; }
+  if (h==="progreso"){ closeSheets(); drawProg(); $("#prog").classList.add("open"); $("#prog").scrollTop=0; return; }
   closeSheets();
   const m = h.match(/^(v|ac)-(\w+)$/);
   if (m && SECT[m[1]].cities.includes(m[2])){ const ch = m[1]!==sect||m[2]!==city||current; sect=m[1]; city=m[2]; if(ch) draw(true); }
@@ -331,6 +387,34 @@ $("#codexBtn").addEventListener("click",()=>{location.hash="codice"});
 $("#soundBtn").addEventListener("click",()=>{soundOn=!soundOn;try{localStorage.setItem("ruta-sound",soundOn?"1":"0")}catch{}; $("#soundBtn").textContent=soundOn?"♪":"♪̸"; $("#soundBtn").setAttribute("aria-pressed",soundOn); interacted=true; music();});
 $("#share").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(location.href);$("#share").textContent="¡Copiado!"}catch{$("#share").textContent="No se pudo copiar"}setTimeout(()=>$("#share").textContent="Copiar enlace",1800)});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&document.querySelector(".sheet.open"))location.hash=sect+"-"+city});
+$("#detail").addEventListener("change",e=>{
+  const c=e.target.closest("[data-task]"); if(!c||!current) return;
+  if(c.checked) done[c.dataset.task]=true; else delete done[c.dataset.task];
+  saveDone();
+  const [x,y]=count(current), box=c.closest(".tasks");
+  box.querySelector(".tc").textContent=`${x}/${y}`; box.querySelector(".bar2 b").style.width=(x*100/y)+"%";
+  const card=document.querySelector(`.card[data-id="${current.id}"] small`); if(card) card.textContent=cardSub(current);
+  progChip();
+  if(c.checked && x===y) toast(current.s==="ac" ? "Sincronización completa: "+current.n : "¡Lugar completado! "+current.n);
+});
+function drawProg(){
+  const vAll=pct(SECT.v.list), aAll=pct(SECT.ac.list);
+  const rows=(s)=>SECT[s].cities.map(c=>{const v=pct(SECT[s].list.filter(p=>p.c===c));return `<div class="prow"><span>${CITY[c]}</span><span class="bar2"><b style="width:${v}%"></b></span><span>${v}%</span></div>`}).join("");
+  $("#progBody").innerHTML = `
+   <div class="rank"><div class="big">${sect==="ac"?aAll:vAll}%</div><div class="title">${rank(sect,sect==="ac"?aAll:vAll)}</div>
+   <p class="sub">${sect==="ac"?"Sincronización total con los recuerdos de Ezio":"Misiones de viaje cumplidas"}</p></div>
+   <div class="pgroup"><h3>Viaje · ${vAll}% · ${rank("v",vAll)}</h3>${rows("v")}</div>
+   <div class="pgroup"><h3>Assassin's Creed · ${aAll}% · ${rank("ac",aAll)}</h3>${rows("ac")}</div>
+   <p class="sub" style="margin-top:16px">El progreso se guarda solo en este teléfono.</p>
+   <button type="button" class="reset" id="resetBtn">Borrar mi progreso</button>`;
+}
+$("#progBtn").addEventListener("click",()=>{location.hash="progreso"});
+$("#back3").addEventListener("click",()=>{location.hash=sect+"-"+city});
+$("#progBody").addEventListener("click",e=>{
+  const r=e.target.closest("#resetBtn"); if(!r) return;
+  if(r.dataset.sure){ done={}; saveDone(); drawProg(); progChip(); draw(false); toast("Progreso borrado"); }
+  else { r.dataset.sure="1"; r.textContent="Toca otra vez para borrar todo"; setTimeout(()=>{ if(r.isConnected){ delete r.dataset.sure; r.textContent="Borrar mi progreso"; } },4000); }
+});
 addEventListener("hashchange",route);
 
 // ubicación (solo en la app Android, que la envía desde el GPS del teléfono)

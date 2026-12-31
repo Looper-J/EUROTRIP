@@ -153,13 +153,22 @@ body.ac .photo::after{background:linear-gradient(180deg,#d7262e22,transparent 35
 .tasks{margin:20px 0 4px;padding:16px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
 .tasks h3{font-size:19px;margin-bottom:4px}
 .tasks .sub{font-size:14px;color:var(--mute);margin:0 0 10px}
-.task{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start;padding:10px 0;border-top:1px solid var(--line);font-size:16px;line-height:1.4;cursor:pointer;min-height:44px}
+.task{display:grid;grid-template-columns:28px 1fr;gap:4px 12px;align-items:start;padding:12px 0;border-top:1px solid var(--line);font-size:16px;line-height:1.4;min-height:44px}
+.task input{margin-top:2px!important}
+.tbody{all:unset;cursor:pointer;display:grid;gap:4px;min-height:44px}
+.tbody:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tt{font-weight:600}
+.tw{font-size:14px;color:var(--mute);line-height:1.35}
+.tw b{margin-inline-start:6px;color:var(--acc);font-weight:700;white-space:nowrap}
+.tbody[aria-expanded=true] .tw b{display:none}
+.tdet{grid-column:2;margin:6px 0 0;padding:12px 14px;border-radius:12px;background:var(--bg);border-left:3px solid var(--acc);font-size:15px;line-height:1.5}
+.tdet:not([hidden]){animation:fadein .3s ease}
 .task input{appearance:none;width:26px;height:26px;margin:0;border:2px solid var(--acc);border-radius:8px;display:grid;place-items:center;cursor:pointer}
 body.ac .task input{border-radius:0;transform:rotate(45deg) scale(.85)}
 .task input:checked{background:var(--acc)}
 .task input:checked::after{content:"✓";color:#fff;font-weight:700;font-size:16px}
 body.ac .task input:checked::after{transform:rotate(-45deg)}
-.task input:checked+span{color:var(--mute);text-decoration:line-through}
+.task input:checked+.tbody .tt{color:var(--mute);text-decoration:line-through}
 .tprog{display:flex;align-items:center;gap:10px;margin-top:8px;font-weight:700;font-size:14px}
 .bar2{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
 .bar2 b{display:block;height:100%;background:var(--acc);transition:width .3s}
@@ -319,7 +328,10 @@ function taskBlock(p){
   const [x,y] = count(p);
   return `<div class="tasks"><h3>${p.s==="v"?"Misiones aquí":"Contratos de la Hermandad"}</h3>
   <p class="sub">${p.s==="v"?"Pequeños retos para cuando estés en el lugar. Márcalos al cumplirlos.":"Cumple los contratos para sincronizar este recuerdo."}</p>
-  ${t.map((m,i)=>`<label class="task"><input type="checkbox" data-task="${p.id}:${i}" ${done[p.id+":"+i]?"checked":""}><span>${esc(m)}</span></label>`).join("")}
+  ${t.map((m,i)=>{ const [title,why,det]=Array.isArray(m)?m:[m,"",""]; const k=p.id+":"+i;
+    return `<div class="task"><input type="checkbox" aria-label="Cumplida" data-task="${k}" ${done[k]?"checked":""}>
+    <button type="button" class="tbody" data-why="${k}" aria-expanded="false"><span class="tt">${esc(title)}</span>${why?`<span class="tw">${esc(why)}<b>Ver historia</b></span>`:""}</button>
+    ${det?`<p class="tdet" hidden>${esc(det)}</p>`:""}</div>`; }).join("")}
   <div class="tprog"><span class="tc">${x}/${y}</span><span class="bar2"><b style="width:${y?x*100/y:0}%"></b></span></div></div>`;
 }
 function openPlace(p){
@@ -374,6 +386,8 @@ $(".sect").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)location.hash=sect+"-"+b.dataset.c});
 $("#cards").addEventListener("click",e=>{const b=e.target.closest(".card");if(b)location.hash=b.dataset.id});
 $("#detail").addEventListener("click",e=>{
+  const w=e.target.closest("[data-why]");
+  if(w){ const d=w.parentElement.querySelector(".tdet"); if(d){ const open=d.hidden; d.hidden=!open; w.setAttribute("aria-expanded",open); } return; }
   const m=e.target.closest("[data-more]");
   if(m){ const t=m.nextElementSibling, open=t.hidden; t.hidden=!open; m.setAttribute("aria-expanded",open);
     const sec=m.classList.contains("secret");

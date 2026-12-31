@@ -133,19 +133,24 @@ window.Music = (() => {
   const custom = {};
   function tryFile(city) {
     if (custom[city] === false) return Promise.resolve(null);
+    if (custom[city] instanceof Audio) return Promise.resolve(custom[city]);
     return new Promise(res => {
       const a = new Audio(); a.loop = true; a.preload = "auto"; a.volume = 0;
-      a.oncanplaythrough = () => { a.oncanplaythrough = null; custom[city] = true; res(a); };
+      a.oncanplaythrough = () => { a.oncanplaythrough = null; custom[city] = a; res(a); };
       a.onerror = () => { custom[city] = false; res(null); };
       a.src = "musica/" + city + ".mp3";
     });
   }
   function fadeTrack(a, to, done) {
-    const step = () => { const v = a.volume + (to > a.volume ? .05 : -.05); a.volume = Math.max(0, Math.min(1, v));
-      if ((to > 0 && a.volume < to) || (to === 0 && a.volume > 0)) setTimeout(step, 60); else if (done) done(); };
+    const id = a._fade = (a._fade || 0) + 1;
+    const step = () => {
+      if (a._fade !== id) return;
+      const v = a.volume + (to > a.volume ? .05 : -.05); a.volume = Math.max(0, Math.min(1, v));
+      if ((to > 0 && a.volume < to) || (to === 0 && a.volume > 0)) setTimeout(step, 60); else if (done) done();
+    };
     step();
   }
-  function stopTrack() { if (!track) return; const t = track; track = null; fadeTrack(t, 0, () => t.pause()); }
+  function stopTrack() { if (!track) return; const t = track; track = null; fadeTrack(t, 0, () => { if (track !== t) t.pause(); }); }
 
   return {
     get playing() { return !!voice || !!track; },
@@ -176,6 +181,21 @@ window.Music = (() => {
           master.gain.setTargetAtTime(muted ? 0 : 1, ctx.currentTime, .8);
           clearInterval(timer); timer = setInterval(tick, 200); tick();
         }
+      });
+    },
+    // Sección Viaje: solo archivos propios (viaje-<ciudad>.mp3 o viaje.mp3); sin archivo, silencio.
+    playViaje(city) {
+      const key = "v:" + city;
+      if (current === key && track) return Promise.resolve(true);
+      if (ctx) { fadeOutVoice(voice); voice = null; clearInterval(timer); }
+      current = key;
+      return tryFile("viaje-" + city).then(a => a || tryFile("viaje")).then(a => {
+        if (current !== key) return !!a;
+        if (!a) { stopTrack(); return false; }
+        if (a === track) return true;
+        stopTrack(); track = a; a.currentTime = 0;
+        a.play().then(() => fadeTrack(a, muted ? 0 : 1)).catch(() => {});
+        return true;
       });
     },
     stop() {

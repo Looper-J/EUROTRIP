@@ -8,12 +8,14 @@ Guía de viaje para el móvil con mapas sin conexión de Barcelona, París, Roma
 
 ## Poner tu propia música
 
-1. Copia tus MP3 en `web/musica/` con estos nombres: `roma.mp3`, `florencia.mp3`, `venecia.mp3`.
+1. Copia tus MP3 en `web/musica/`:
+   - Assassin's Creed: `roma.mp3`, `florencia.mp3`, `venecia.mp3`.
+   - Viaje: `viaje.mp3` para todas las ciudades, o `viaje-barcelona.mp3`, `viaje-paris.mp3`, `viaje-roma.mp3`, `viaje-florencia.mp3`, `viaje-venecia.mp3` para una en concreto.
 2. Haz commit y push a `main`.
 3. GitHub arma el APK solo (pestaña **Actions**, unos 2 minutos).
 4. Descárgalo desde **Releases → Última versión** e instálalo encima del anterior.
 
-Si falta un archivo, esa ciudad usa la música generada (`web/music.js`).
+En Assassin's Creed, si falta un archivo, esa ciudad usa la música generada (`web/music.js`). En Viaje, sin archivo no suena nada.
 Mantén el repositorio privado si subes música que no es tuya.
 
 ## Estructura

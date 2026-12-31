@@ -133,6 +133,19 @@ body.ac .photo::after{background:linear-gradient(180deg,#d7262e22,transparent 35
 .go{display:flex;align-items:center;justify-content:center;min-height:50px;margin-top:20px;border-radius:12px;background:var(--acc);color:#fff;text-decoration:none;font-weight:700}
 .navrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .navrow button{min-height:48px;border:1px solid var(--line);background:var(--panel);border-radius:12px;font-weight:600;padding:4px 8px}
+.more{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:16px;border:2px solid var(--acc);background:none;color:var(--acc);border-radius:12px;font-weight:700;font-size:16px}
+.more.secret{font-family:Cinzel,Georgia,serif;letter-spacing:.02em;background:#d7262e14}
+.moretext{margin-top:14px;scroll-margin-top:70px}
+.moretext h3{font-size:19px;margin:6px 0 10px}
+.moretext p{font-size:17px;line-height:1.6;margin:0 0 14px}
+.moretext.secret h3{color:#ff6b6b}
+.official{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:16px;background:var(--panel)}
+.official b{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.official p{font-size:15px!important;margin:0!important;color:var(--mute)}
+.moretext.reveal{animation:fadein .45s ease}
+.moretext.secret.reveal{animation:animus .9s steps(1,end) 1,fadein .9s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes animus{0%{filter:blur(3px) hue-rotate(40deg);clip-path:inset(0 0 70% 0)}20%{clip-path:inset(30% 0 30% 0)}40%{filter:blur(1px);clip-path:inset(0 0 40% 0)}60%{clip-path:inset(10% 0 0 0)}80%{filter:none;clip-path:inset(0)}100%{clip-path:none}}
 .codex .entry{padding:16px 0;border-bottom:1px solid var(--line)}
 .codex .entry h3{font-size:19px;margin-bottom:6px;color:#ff6b6b}
 .codex .entry p{margin:0}
@@ -155,6 +168,8 @@ body.ac .photo::after{background:linear-gradient(180deg,#d7262e22,transparent 35
 <script src="lib/leaflet.js"></script>
 <script src="viaje.js"></script>
 <script src="ac.js"></script>
+<script src="viaje_mas.js"></script>
+<script src="ac_mas.js"></script>
 <script src="music.js"></script>
 <script src="photos.js" onerror="window.PHOTOS={}"></script>
 <script>
@@ -203,7 +218,8 @@ const places = () => SECT[sect].list.filter(p=>p.c===city);
 function draw(fly){
   document.body.classList.toggle("ac",sect==="ac");
   document.querySelectorAll(".sect button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===sect));
-  $("#soundBtn").hidden = $("#codexBtn").hidden = sect!=="ac";
+  $("#codexBtn").hidden = sect!=="ac";
+  $("#soundBtn").hidden = sect!=="ac" && !viajeMusic;
   $("#soundBtn").textContent = soundOn ? "♪" : "♪̸"; $("#soundBtn").setAttribute("aria-pressed",soundOn);
   $("#tabs").innerHTML = SECT[sect].cities.map(c=>`<button role="tab" data-c="${c}" aria-selected="${c===city}">${CITY[c]}</button>`).join("");
   if (layer) map.removeLayer(layer);
@@ -230,8 +246,12 @@ function highlight(id){
   for (const k in markers){ const p=ALL.find(x=>x.id===k); markers[k].setIcon(pin(p.num,k===id)); markers[k].setZIndexOffset(k===id?1000:0); }
   document.querySelectorAll(".card").forEach(c=>c.classList.toggle("on",c.dataset.id===id));
 }
+let viajeMusic = false;
 function music(){
-  if (sect==="ac" && soundOn && window.Music && interacted) Music.play(city); else if (window.Music) Music.stop();
+  if (!window.Music) return;
+  if (!soundOn || !interacted){ Music.stop(); return; }
+  if (sect==="ac") Music.play(city);
+  else Music.playViaje(city).then(f=>{ if(f && !viajeMusic){ viajeMusic=true; } if(sect==="v") $("#soundBtn").hidden=!viajeMusic; });
 }
 let interacted = false;
 addEventListener("pointerdown",()=>{ if(!interacted){ interacted=true; music(); } },{capture:true});
@@ -259,11 +279,16 @@ function openPlace(p){
       <p class="lead">${esc(p.i)}</p>
       <h3 class="fh">¿Sabías que…?</h3><ul class="facts">${p.f.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
       <div class="tip"><b>Tip</b><span>${esc(p.t)}</span></div>
+      ${(window.MAS||{})[p.id] ? `<button type="button" class="more" data-more aria-expanded="false">Leer más: historia y detalles</button>
+      <div class="moretext" hidden><h3>Historia y detalles</h3>${window.MAS[p.id].map(x=>`<p>${esc(x)}</p>`).join("")}</div>` : ""}
       ${navrow(p)}</div>`;
   } else {
     $("#detail").innerHTML = hero(p,`${p.num} · ${esc(CITY[p.c])} · ${esc(GAME[p.c])}`,`<div class="tags">${p.tags.map(t=>`<span>${esc(t)}</span>`).join("")}</div>`) + `<div class="body">
       <div class="visit">${esc(p.v)}</div>
       ${sec("El lugar",p.l)}${sec("En el juego",p.g)}${sec(p.mt||"Misterios de la Primera Civilización",p.m,p.isu)}
+      ${(window.SECRETO||{})[p.id] ? `<button type="button" class="more secret" data-more aria-expanded="false">Revelar la historia secreta</button>
+      <div class="moretext secret" hidden><div class="official"><b>Lo que cuentan los libros</b><p>${esc(window.SECRETO[p.id].o)}</p></div>
+      <h3>Lo que vio el Animus</h3>${window.SECRETO[p.id].s.map(x=>`<p>${esc(x)}</p>`).join("")}</div>` : ""}
       ${navrow(p)}</div>`;
   }
   $("#codex").classList.remove("open");
@@ -277,7 +302,7 @@ function closeSheets(){ $("#sheet").classList.remove("open"); $("#codex").classL
 const credList = Object.entries(PH).map(([k,ph])=>{const p=ALL.find(x=>x.id===k)||ALL.find(x=>SAME[x.id]===k);return `<li>${esc(p?p.n:k)}: ${esc(ph.a||"Wikimedia Commons")}, <a href="${esc(ph.u)}" target="_blank" rel="noopener">${esc(ph.l)}</a></li>`}).join("");
 $("#codexBody").innerHTML = `<p class="intro">Lo básico para entender los misterios de cada ficha.</p>` +
   window.CODEX.map(([t,d])=>`<div class="entry"><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join("") +
-  `<div class="entry"><h3>Sobre esta guía</h3><p class="credits">La música es original y se genera en el momento; no es la banda sonora del juego. Mapas © colaboradores de OpenStreetMap. Fotos de Wikimedia Commons:</p><ul class="credits">${credList||"<li>(pendientes)</li>"}</ul></div>`;
+  `<div class="entry"><h3>Sobre esta guía</h3><p class="credits">La música de fondo es original y se genera en el momento, salvo que la app incluya archivos propios en la carpeta de música. Mapas © colaboradores de OpenStreetMap. Fotos de Wikimedia Commons:</p><ul class="credits">${credList||"<li>(pendientes)</li>"}</ul></div>`;
 
 // rutas: #v-roma, #ac-venecia, #codice o el id de un lugar
 function route(){
@@ -292,7 +317,14 @@ function route(){
 $(".sect").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const s=b.dataset.s;const c=SECT[s].cities.includes(city)?city:SECT[s].cities[0];location.hash=s+"-"+c});
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)location.hash=sect+"-"+b.dataset.c});
 $("#cards").addEventListener("click",e=>{const b=e.target.closest(".card");if(b)location.hash=b.dataset.id});
-$("#detail").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)location.hash=b.dataset.go});
+$("#detail").addEventListener("click",e=>{
+  const m=e.target.closest("[data-more]");
+  if(m){ const t=m.nextElementSibling, open=t.hidden; t.hidden=!open; m.setAttribute("aria-expanded",open);
+    const sec=m.classList.contains("secret");
+    m.textContent = open ? (sec?"Ocultar la historia secreta":"Leer menos") : (sec?"Revelar la historia secreta":"Leer más: historia y detalles");
+    if(open){ t.classList.remove("reveal"); void t.offsetWidth; t.classList.add("reveal"); t.scrollIntoView({behavior:"smooth",block:"start"}); }
+    return; }
+  const b=e.target.closest("[data-go]");if(b)location.hash=b.dataset.go});
 $("#back").addEventListener("click",()=>{location.hash=sect+"-"+city});
 $("#back2").addEventListener("click",()=>{location.hash=sect+"-"+city});
 $("#codexBtn").addEventListener("click",()=>{location.hash="codice"});
